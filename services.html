@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services — Railon</title>
+  <meta name="description" content="Payment infrastructure services: fiat on/off ramp, API integration, compliance, and settlement.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .capability-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      padding: 4rem 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .capability-row:last-child { border-bottom: none; }
+    .capability-row.reverse { direction: rtl; }
+    .capability-row.reverse > * { direction: ltr; }
+
+    .cap-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--blue-light);
+      margin-bottom: 0.8rem;
+    }
+
+    .cap-content h2 { margin-bottom: 1rem; }
+    .cap-content p { color: var(--text-muted); line-height: 1.8; margin-bottom: 1.5rem; }
+
+    .cap-features { list-style: none; }
+    .cap-features li {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.5rem 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .cap-features li:last-child { border-bottom: none; }
+    .cap-features li::before {
+      content: '→';
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .cap-visual {
+      background: var(--bg2);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 2.5rem;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cap-visual::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(26,101,240,0.08) 0%, transparent 70%);
+    }
+
+    .vis-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.8rem 1rem;
+      background: var(--bg3);
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+    }
+
+    .vis-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .vis-dot.green { background: #22c55e; }
+    .vis-dot.violet { background: var(--violet); }
+
+    .vis-text { font-size: 0.88rem; color: var(--text-muted); }
+    .vis-tag {
+      margin-left: auto;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--blue-light);
+      background: rgba(26,101,240,0.08);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 800px) {
+      .capability-row { grid-template-columns: 1fr; gap: 2rem; }
+      .capability-row.reverse { direction: ltr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+
+  <div class="page-hero">
+    <div class="container">
+      <span class="badge">Services</span>
+      <h1>Full-Stack Payment Infrastructure</h1>
+      <p>Everything your business needs to move money across borders, compliantly and efficiently.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+
+      <!-- ON-RAMP -->
+      <div class="capability-row">
+        <div class="cap-content">
+          <div class="cap-label">01 — Fiat On-Ramp</div>
+          <h2>Accept local payments everywhere</h2>
+          <p>Connect to local banking rails and payment methods across Latin America and beyond. Your users pay in their local currency — we handle the rest.</p>
+          <ul class="cap-features">
+            <li>SPEI (Mexico) — instant bank transfers</li>
+            <li>PIX (Brazil) — real-time payments 24/7</li>
+            <li>PSE (Colombia) — bank network integration</li>
+            <li>OXXO & cash-based payment methods</li>
+            <li>International wire transfers (SWIFT)</li>
+            <li>SEPA (Europe)</li>
+          </ul>
+        </div>
+        <div class="cap-visual">
+          <div class="vis-item">
+            <div class="vis-dot green"></div>
+            <div class="vis-text">SPEI Transfer — MXN</div>
+            <div class="vis-tag">INSTANT</div>
+          </div>
+          <div class="vis-item">
+            <div class="vis-dot green"></div>
+            <div class="vis-text">PIX Payment — BRL</div>
+            <div class="vis-tag">INSTANT</div>
+          </div>
+          <div class="vis-item">
+            <div class="vis-dot"></div>
+            <div class="vis-text">PSE Transfer — COP</div>
+            <div class="vis-tag">T+0</div>
+          </div>
+          <div class="vis-item">
+            <div class="vis-dot violet"></div>
+            <div class="vis-text">SWIFT Wire — USD</div>
+            <div class="vis-tag">T+1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OFF-RAMP -->
+      <div class="capability-row reverse">
+        <div class="cap-content">
+          <div class="cap-label">02 — Off-Ramp & Settlement</div>
+          <h2>Instant settlement to destination accounts</h2>
+          <p>Convert and settle funds through our integrated liquidity partner network. T+0 to T+1 settlement with full audit trail and reconciliation.</p>
+          <ul class="cap-features">
+            <li>Multi-currency settlement</li>
+            <li>Automated conversion at competitive rates</li>
+            <li>Custodial and non-custodial options</li>
+            <li>Real-time reconciliation dashboard</li>
+            <li>Batch and individual settlement flows</li>
+          </ul>
+        </div>
+        <div class="cap-visual">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--text-dim);margin-bottom:0.5rem;">SETTLEMENT FLOW</div>
+          <div class="vis-item">
+            <div class="vis-dot"></div>
+            <div class="vis-text">Fiat received → Verified</div>
+            <div class="vis-tag">STEP 1</div>
+          </div>
+          <div class="vis-item">
+            <div class="vis-dot"></div>
+            <div class="vis-text">Conversion at live rate</div>
+            <div class="vis-tag">STEP 2</div>
+          </div>
+          <div class="vis-item">
+            <div class="vis-dot green"></div>
+            <div class="vis-text">Settlement confirmed</div>
+            <div class="vis-tag">STEP 3</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- API -->
+      <div class="capability-row">
+        <div class="cap-content">
+          <div class="cap-label">03 — API & Integration</div>
+          <h2>Built for developers. Ready in days.</h2>
+          <p>One API integration gives you access to all payment rails, compliance tools, and settlement infrastructure. Comprehensive documentation and sandbox environment included.</p>
+          <ul class="cap-features">
+            <li>RESTful API with OpenAPI documentation</li>
+            <li>SDKs in multiple languages</li>
+            <li>Real-time webhooks for all events</li>
+            <li>Sandbox environment for testing</li>
+            <li>Dashboard for transaction monitoring</li>
+            <li>IP whitelisting and API key management</li>
+          </ul>
+        </div>
+        <div class="cap-visual">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--text-dim);">POST /v1/payments</div>
+          <div style="background:var(--bg);border-radius:10px;padding:1rem;font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--text-muted);line-height:1.8;margin-top:0.5rem;">
+            {<br>
+            &nbsp;&nbsp;<span style="color:var(--blue-light)">"amount"</span>: 5000,<br>
+            &nbsp;&nbsp;<span style="color:var(--blue-light)">"currency"</span>: <span style="color:#86efac">"MXN"</span>,<br>
+            &nbsp;&nbsp;<span style="color:var(--blue-light)">"method"</span>: <span style="color:#86efac">"SPEI"</span>,<br>
+            &nbsp;&nbsp;<span style="color:var(--blue-light)">"webhook_url"</span>: <span style="color:#86efac">"..."</span><br>
+            }
+          </div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:0.68rem;color:#22c55e;margin-top:0.5rem;">200 OK — payment.created</div>
+        </div>
+      </div>
+
+      <!-- COMPLIANCE -->
+      <div class="capability-row reverse">
+        <div class="cap-content">
+          <div class="cap-label">04 — Risk & Compliance</div>
+          <h2>Compliance built into every transaction</h2>
+          <p>Our system integrates industry-standard compliance procedures automatically. You operate — we handle the regulatory burden.</p>
+          <ul class="cap-features">
+            <li>Tiered KYC/KYB verification</li>
+            <li>AML screening against global watchlists</li>
+            <li>Real-time fraud prevention engine</li>
+            <li>Transaction monitoring & alerts</li>
+            <li>Risk scoring per transaction</li>
+            <li>Audit-ready reporting</li>
+          </ul>
+        </div>
+        <div class="cap-visual">
+          <div class="vis-item">
+            <div class="vis-dot green"></div>
+            <div class="vis-text">KYC verification</div>
+            <div class="vis-tag">AUTOMATED</div>
+          </div>
+          <div class="vis-item">
+            <div class="vis-dot green"></div>
+            <div class="vis-text">AML screening</div>
+            <div class="vis-tag">REAL-TIME</div>
+          </div>
+          <div class="vis-item">
+            <div class="vis-dot green"></div>
+            <div class="vis-text">Fraud risk score</div>
+            <div class="vis-tag">PER TX</div>
+          </div>
+          <div class="vis-item">
+            <div class="vis-dot violet"></div>
+            <div class="vis-text">Audit trail</div>
+            <div class="vis-tag">FULL LOG</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section style="padding:4rem 0;">
+    <div class="container" style="text-align:center;">
+      <h2 style="margin-bottom:1rem;">Ready to integrate?</h2>
+      <p style="color:var(--text-muted);margin-bottom:2rem;">Talk to our team about your specific infrastructure needs.</p>
+      <a href="contact.html" class="btn btn-primary">Request API Access →</a>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script src="nav.js"></script>
+</body>
+</html>

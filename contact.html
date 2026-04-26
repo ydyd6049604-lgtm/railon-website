@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Railon</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .contact-info h2 { margin-bottom: 1rem; }
+    .contact-info p { color: var(--text-muted); line-height: 1.8; margin-bottom: 2rem; }
+
+    .contact-detail {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.2rem 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .contact-detail:last-child { border-bottom: none; }
+
+    .contact-detail-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--gradient-subtle);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.9rem;
+    }
+
+    .contact-detail-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.2rem;
+    }
+
+    .contact-detail-value {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .contact-form {
+      background: var(--bg2);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 2.5rem;
+    }
+
+    .contact-form h3 {
+      margin-bottom: 0.5rem;
+    }
+
+    .contact-form .sub {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .submit-btn {
+      width: 100%;
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+
+    .form-note {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .contact-layout { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+
+  <div class="page-hero">
+    <div class="container">
+      <span class="badge">Contact</span>
+      <h1>Talk to Our Team</h1>
+      <p>Tell us about your business and we'll respond within 24 hours with a tailored proposal.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="contact-layout">
+
+        <div class="contact-info">
+          <h2>Get in touch</h2>
+          <p>Whether you're ready to integrate or just exploring your options, we're here to help you find the right infrastructure solution.</p>
+
+          <div class="contact-detail">
+            <div class="contact-detail-icon">✉</div>
+            <div>
+              <div class="contact-detail-label">Email</div>
+              <div class="contact-detail-value">info@railon.com.mx</div>
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="contact-detail-icon">📍</div>
+            <div>
+              <div class="contact-detail-label">Location</div>
+              <div class="contact-detail-value">Mexico City, Mexico</div>
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="contact-detail-icon">🌐</div>
+            <div>
+              <div class="contact-detail-label">Operations</div>
+              <div class="contact-detail-value">Mexico · Colombia · LATAM</div>
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="contact-detail-icon">⏱</div>
+            <div>
+              <div class="contact-detail-label">Response Time</div>
+              <div class="contact-detail-value">Within 24 business hours</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-form">
+          <h3>Request API Access</h3>
+          <p class="sub">Fill in your details and we'll be in touch shortly.</p>
+          <form action="mailto:info@railon.com.mx" method="post" enctype="text/plain">
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" name="firstname" placeholder="Isaac" required>
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" name="lastname" placeholder="Smith" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Work Email</label>
+              <input type="email" name="email" placeholder="you@company.com" required>
+            </div>
+            <div class="form-group">
+              <label>Company Name</label>
+              <input type="text" name="company" placeholder="Your Company" required>
+            </div>
+            <div class="form-group">
+              <label>Monthly Payment Volume</label>
+              <select name="volume">
+                <option value="">Select range</option>
+                <option value="under50k">Under $50,000</option>
+                <option value="50k-200k">$50,000 – $200,000</option>
+                <option value="200k-1m">$200,000 – $1,000,000</option>
+                <option value="over1m">Over $1,000,000</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tell us about your needs</label>
+              <textarea name="message" placeholder="Describe your use case, target markets, and integration requirements..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary submit-btn">Send Request →</button>
+            <p class="form-note">We respond within 24 business hours. For direct inquiries: <a href="mailto:contact@railon.com.mx" style="color:var(--primary)">contact@railon.com.mx</a></p>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script src="nav.js"></script>
+</body>
+</html>

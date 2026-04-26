@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Railon</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .mission-block {
+      background: linear-gradient(135deg, rgba(26,101,240,0.06), rgba(124,58,237,0.06));
+      border: 1px solid rgba(26,101,240,0.15);
+      border-radius: 20px;
+      padding: 4rem;
+      margin-bottom: 5rem;
+      text-align: center;
+    }
+
+    .mission-block h2 { margin-bottom: 1.5rem; }
+    .mission-block p { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; line-height: 1.8; }
+
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 5rem;
+    }
+
+    .value-card {
+      background: var(--bg2);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .value-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--blue-light);
+      letter-spacing: 0.12em;
+      margin-bottom: 0.8rem;
+    }
+
+    .value-card h3 { margin-bottom: 0.6rem; font-size: 1.2rem; }
+    .value-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      max-width: 700px;
+      margin: 0 auto 5rem;
+    }
+
+    .team-card {
+      background: var(--bg2);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .team-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .team-name { font-weight: 600; margin-bottom: 0.2rem; }
+    .team-role { color: var(--text-muted); font-size: 0.85rem; }
+
+    .company-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .detail-item {
+      background: var(--bg2);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .detail-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+    }
+
+    .detail-value { font-size: 0.95rem; color: var(--text); font-weight: 500; }
+
+    @media (max-width: 800px) {
+      .values-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr; }
+      .company-details { grid-template-columns: 1fr; }
+      .mission-block { padding: 2.5rem; }
+    }
+    @media (max-width: 480px) {
+      .team-card { flex-direction: column; align-items: flex-start; }
+      .mission-block { padding: 1.8rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+
+  <div class="page-hero">
+    <div class="container">
+      <span class="badge">About Us</span>
+      <h1>Built for the Future<br>of Digital Finance</h1>
+      <p>We are a financial technology company focused on building infrastructure that connects traditional payment systems with modern digital payment ecosystems.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+
+      <!-- MISSION -->
+      <div class="mission-block">
+        <span class="badge" style="margin-bottom:1.5rem;">Our Mission</span>
+        <h2>Simplify access.<br>Maintain compliance. Enable scale.</h2>
+        <p>Our mission is to give digital businesses the payment infrastructure they need to operate globally — without the complexity, cost, and friction of building it themselves. We handle the rails, compliance, and settlement so you can focus on your product.</p>
+      </div>
+
+      <!-- VALUES -->
+      <div class="section-header">
+        <span class="badge">Principles</span>
+        <h2>How We Operate</h2>
+      </div>
+      <div class="values-grid">
+        <div class="value-card">
+          <div class="value-num">01</div>
+          <h3>Compliance First</h3>
+          <p>Every product decision starts with the regulatory framework. We build compliance into the infrastructure, not on top of it.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-num">02</div>
+          <h3>Transparency</h3>
+          <p>No hidden fees. No ambiguous terms. Full audit trails on every transaction. What you see is what you get.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-num">03</div>
+          <h3>Infrastructure Mindset</h3>
+          <p>We build for reliability at scale. Our infrastructure is designed to handle growth without breaking — from day one to enterprise.</p>
+        </div>
+      </div>
+
+      <!-- TEAM -->
+      <div class="section-header">
+        <span class="badge">Leadership</span>
+        <h2>The Team</h2>
+      </div>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">I</div>
+          <div>
+            <div class="team-name">Isaac Dvr</div>
+            <div class="team-role">Founder & CEO</div>
+          </div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">T</div>
+          <div>
+            <div class="team-name">Technology Lead</div>
+            <div class="team-role">Head of Infrastructure</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPANY DETAILS -->
+      <div class="section-header">
+        <span class="badge">Company</span>
+        <h2>Company Details</h2>
+      </div>
+      <div class="company-details">
+        <div class="detail-item">
+          <div class="detail-label">Legal Name</div>
+          <div class="detail-value">Railon</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Registration</div>
+          <div class="detail-value">Mexico</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Headquarters</div>
+          <div class="detail-value">Mexico City, Mexico</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Operations</div>
+          <div class="detail-value">Mexico · Colombia · LATAM</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Founded</div>
+          <div class="detail-value">2026</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Contact</div>
+          <div class="detail-value"><a href="mailto:info@railon.com.mx" style="color:var(--primary)">info@railon.com.mx</a></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script src="nav.js"></script>
+</body>
+</html>

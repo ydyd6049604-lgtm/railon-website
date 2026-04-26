@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing — Railon</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+      align-items: start;
+    }
+
+    .pricing-card {
+      background: var(--bg2);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 2.5rem;
+      position: relative;
+    }
+
+    .pricing-card.featured {
+      border-color: rgba(26,101,240,0.4);
+      background: linear-gradient(160deg, rgba(26,101,240,0.06) 0%, var(--bg2) 60%);
+    }
+
+    .pricing-tag {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gradient);
+      color: white;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.9rem;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .pricing-tier {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--blue-light);
+      margin-bottom: 0.8rem;
+    }
+
+    .pricing-price {
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .pricing-price span {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .pricing-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    .pricing-features {
+      list-style: none;
+      margin-bottom: 2rem;
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .pricing-features li:last-child { border-bottom: none; }
+
+    .pricing-features li::before {
+      content: '✓';
+      color: var(--blue-light);
+      flex-shrink: 0;
+      font-weight: 700;
+      margin-top: 0.05rem;
+    }
+
+    .pricing-features li.disabled { opacity: 0.35; }
+    .pricing-features li.disabled::before { content: '–'; color: var(--text-dim); }
+
+    .pricing-note {
+      background: var(--bg3);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    .pricing-note p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.8; }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border-light);
+      padding: 1.5rem 0;
+    }
+
+    .faq-item h3 {
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+    }
+
+    .faq-item p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; }
+
+    @media (max-width: 900px) {
+      .pricing-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto 4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+
+  <div class="page-hero">
+    <div class="container">
+      <span class="badge">Pricing</span>
+      <h1>Flexible Pricing at Every Scale</h1>
+      <p>Volume-based pricing designed to grow with your business. All plans include full API access, compliance tools, and dedicated support.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="pricing-grid">
+
+        <!-- STARTER -->
+        <div class="pricing-card">
+          <div class="pricing-tier">Starter</div>
+          <div class="pricing-price">Custom <span>/ month</span></div>
+          <p class="pricing-desc">For businesses getting started with payment infrastructure. Up to $100k monthly volume.</p>
+          <ul class="pricing-features">
+            <li>SPEI (Mexico)</li>
+            <li>PSE (Colombia)</li>
+            <li>API access + sandbox</li>
+            <li>Automated KYC/KYB</li>
+            <li>Transaction monitoring</li>
+            <li>Dashboard access</li>
+            <li>Email support</li>
+            <li class="disabled">Virtual accounts</li>
+            <li class="disabled">Dedicated account manager</li>
+          </ul>
+          <a href="contact.html" class="btn btn-outline" style="width:100%;justify-content:center;">Request Pricing</a>
+        </div>
+
+        <!-- BUSINESS -->
+        <div class="pricing-card featured">
+          <div class="pricing-tag">Most Popular</div>
+          <div class="pricing-tier">Business</div>
+          <div class="pricing-price">Custom <span>/ month</span></div>
+          <p class="pricing-desc">For growing businesses. $100k–$1M monthly volume. Full LATAM coverage.</p>
+          <ul class="pricing-features">
+            <li>SPEI + PIX + PSE + Transfers</li>
+            <li>OXXO & local methods</li>
+            <li>API access + sandbox</li>
+            <li>Automated KYC/KYB</li>
+            <li>Advanced fraud prevention</li>
+            <li>Dashboard + analytics</li>
+            <li>Virtual accounts (USD/MXN)</li>
+            <li>Priority support</li>
+            <li>Dedicated account manager</li>
+          </ul>
+          <a href="contact.html" class="btn btn-primary" style="width:100%;justify-content:center;">Request Pricing →</a>
+        </div>
+
+        <!-- ENTERPRISE -->
+        <div class="pricing-card">
+          <div class="pricing-tier">Enterprise</div>
+          <div class="pricing-price">Custom <span>/ month</span></div>
+          <p class="pricing-desc">For high-volume operations. $1M+ monthly volume. Custom SLAs and white-label options.</p>
+          <ul class="pricing-features">
+            <li>All Business features</li>
+            <li>Custom payment corridors</li>
+            <li>White-label options</li>
+            <li>Custom SLA guarantees</li>
+            <li>Dedicated infrastructure</li>
+            <li>Custom compliance workflows</li>
+            <li>24/7 priority support</li>
+            <li>Legal & compliance advisory</li>
+            <li>Quarterly business reviews</li>
+          </ul>
+          <a href="contact.html" class="btn btn-outline" style="width:100%;justify-content:center;">Contact Sales</a>
+        </div>
+
+      </div>
+
+      <div class="pricing-note">
+        <p>All plans are priced based on transaction volume, geography, and integration scope. Transaction fees apply per payment processed and vary by payment method and corridor. <strong style="color:var(--text);">Contact us for a customized quote.</strong></p>
+      </div>
+
+      <!-- FAQ -->
+      <div style="max-width:700px;margin:5rem auto 0;">
+        <div class="section-header" style="text-align:left;margin-bottom:2rem;">
+          <h2>Pricing FAQ</h2>
+        </div>
+
+        <div class="faq-item">
+          <h3>How is pricing structured?</h3>
+          <p>Pricing consists of a platform fee based on your monthly volume tier, plus per-transaction fees that vary by payment method and corridor. We provide full transparency on all fees before you go live.</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>Are there setup fees?</h3>
+          <p>No setup fees. You pay only for the platform subscription and transactions processed. Integration and onboarding support is included in all plans.</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>What is included in the transaction fee?</h3>
+          <p>Transaction fees cover payment processing, currency conversion at live rates, compliance checks, and settlement. All fees are disclosed upfront with no hidden charges.</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>Can I add my own margin to transactions?</h3>
+          <p>Yes. All plans allow you to add your own fees on top of each transaction, enabling you to operate your own pricing model for your customers.</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>Is there a minimum commitment?</h3>
+          <p>We offer both monthly and annual agreements. Annual plans include preferential pricing. Contact us to discuss the right structure for your business.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script src="nav.js"></script>
+</body>
+</html>

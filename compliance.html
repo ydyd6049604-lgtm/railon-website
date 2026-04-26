@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compliance — Railon</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .compliance-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .compliance-card {
+      background: var(--bg2);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .compliance-card .card-icon { margin-bottom: 1rem; }
+    .compliance-card h3 { margin-bottom: 0.8rem; }
+    .compliance-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; }
+
+    .compliance-detail {
+      background: var(--bg2);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 2.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .compliance-detail h3 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .compliance-detail p {
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    .compliance-detail ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .compliance-detail ul li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .compliance-detail ul li::before {
+      content: '✓';
+      color: #22c55e;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(26,101,240,0.06), rgba(124,58,237,0.06));
+      border: 1px solid rgba(26,101,240,0.2);
+      border-radius: 12px;
+      padding: 1.5rem 2rem;
+      margin: 2rem 0;
+    }
+
+    .highlight-box p {
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+
+    .highlight-box strong { color: var(--text); }
+
+    @media (max-width: 800px) {
+      .compliance-grid { grid-template-columns: 1fr; }
+      .compliance-detail ul { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .compliance-detail { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+
+  <div class="page-hero">
+    <div class="container">
+      <span class="badge">Compliance & Security</span>
+      <h1>Compliance at Every Layer</h1>
+      <p>We prioritize regulatory alignment and security across all operations. Compliance is not a feature — it is the foundation of our infrastructure.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+
+      <div class="compliance-grid">
+        <div class="compliance-card">
+          <div class="card-icon">🛡</div>
+          <h3>AML & KYC</h3>
+          <p>All users are verified through licensed providers ensuring compliance with international regulations and local legal requirements.</p>
+        </div>
+        <div class="compliance-card">
+          <div class="card-icon">🔍</div>
+          <h3>Fraud Prevention</h3>
+          <p>Multi-layer fraud detection including risk scoring, 3D Secure, behavioral analysis, and transaction pattern monitoring.</p>
+        </div>
+        <div class="compliance-card">
+          <div class="card-icon">🔒</div>
+          <h3>Data Protection</h3>
+          <p>We follow strict data protection standards and applicable privacy regulations. Data is processed solely for compliance and operational purposes.</p>
+        </div>
+      </div>
+
+      <div class="highlight-box">
+        <p><strong>Technology Provider Status:</strong> Railon acts solely as a technology infrastructure provider. We do not hold, custody, or transmit customer funds. All regulated financial activities are conducted exclusively through, and under the licenses of, duly authorized financial institution partners.</p>
+      </div>
+
+      <!-- AML/KYC DETAIL -->
+      <div class="compliance-detail">
+        <h3><span>⬡</span> AML & KYC Framework</h3>
+        <p>Our platform integrates automated Anti-Money Laundering and Know Your Customer procedures at every transaction entry point. Verification is conducted through licensed compliance providers integrated into our API layer.</p>
+        <ul>
+          <li>Identity document verification</li>
+          <li>Biometric verification</li>
+          <li>Sanctions list screening</li>
+          <li>PEP screening</li>
+          <li>Adverse media monitoring</li>
+          <li>Tiered verification levels</li>
+          <li>Continuous transaction monitoring</li>
+          <li>Suspicious activity reporting</li>
+        </ul>
+      </div>
+
+      <!-- FRAUD -->
+      <div class="compliance-detail">
+        <h3><span>⬡</span> Fraud Prevention</h3>
+        <p>Every transaction passes through a multi-layer fraud prevention engine before processing. Our system evaluates risk in real time and applies appropriate controls without introducing friction for legitimate users.</p>
+        <ul>
+          <li>Real-time risk scoring</li>
+          <li>3D Secure authentication</li>
+          <li>Velocity checks</li>
+          <li>Device fingerprinting</li>
+          <li>Behavioral analysis</li>
+          <li>IP geolocation validation</li>
+          <li>Automated transaction blocks</li>
+          <li>Manual review escalation</li>
+        </ul>
+      </div>
+
+      <!-- DATA -->
+      <div class="compliance-detail">
+        <h3><span>⬡</span> Data Protection</h3>
+        <p>We collect only the data necessary for compliance, operational, and legal purposes. Data is stored securely, never sold to third parties, and processed in accordance with applicable data protection laws including Mexican regulations.</p>
+        <ul>
+          <li>Data minimization principles</li>
+          <li>Encrypted data storage</li>
+          <li>Secure data transmission (TLS)</li>
+          <li>Access controls and audit logs</li>
+          <li>Retention policies per regulation</li>
+          <li>User data request procedures</li>
+        </ul>
+      </div>
+
+      <!-- PARTNER NETWORK -->
+      <div class="compliance-detail">
+        <h3><span>⬡</span> Licensed Partner Network</h3>
+        <p>All regulated financial activities — including payment processing, money transmission, and fund settlement — are performed exclusively by our network of licensed financial institution partners. Railon's role is limited to technology provision and API facilitation.</p>
+        <p>Our partner selection process requires:</p>
+        <ul>
+          <li>Valid financial licenses in operating jurisdictions</li>
+          <li>AML/CFT compliance programs</li>
+          <li>Audited financial standing</li>
+          <li>Data protection agreements</li>
+          <li>Incident response procedures</li>
+          <li>Regular compliance reviews</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <section style="padding:3rem 0 5rem;">
+    <div class="container" style="text-align:center;">
+      <h2 style="margin-bottom:1rem;">Questions about compliance?</h2>
+      <p style="color:var(--text-muted);margin-bottom:2rem;">Our team can walk you through our compliance framework in detail.</p>
+      <a href="contact.html" class="btn btn-primary">Contact Us →</a>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script src="nav.js"></script>
+</body>
+</html>

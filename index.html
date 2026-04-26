@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Railon — Payment Infrastructure for Latin America</title>
+<meta name="description" content="Non-custodial payment orchestration layer for Latin America. SPEI, PIX, PSE via regulated partners.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700;800&family=Barlow:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #060d1a;
+  --bg2:       #0a1628;
+  --bg3:       #0f1f35;
+  --blue:      #1a65f0;
+  --blue-l:    #3b82f6;
+  --violet:    #7c3aed;
+  --white:     #e8edf5;
+  --muted:     #7a8fa8;
+  --dim:       #4a5f78;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(26,101,240,0.2);
+  --grad:      linear-gradient(135deg,#1a65f0,#7c3aed);
+  --grad-sub:  linear-gradient(135deg,rgba(26,101,240,.1),rgba(124,58,237,.1));
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'Barlow',sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden}
+
+h1,h2,h3,h4{font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+h1{font-size:clamp(3rem,6vw,5.2rem)}
+h2{font-size:clamp(2rem,4vw,3rem)}
+h3{font-size:1.25rem}
+
+.mono{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+
+/* ─── NAV ─── */
+nav{position:fixed;inset:0 0 auto;z-index:100;height:66px;padding:0 2.5rem;display:flex;align-items:center;justify-content:space-between;background:rgba(6,13,26,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:background .3s}
+.logo{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+.logo-box{width:34px;height:34px;background:var(--grad);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Semi Condensed',sans-serif;font-weight:800;font-size:1.1rem;color:#fff}
+.logo-text{font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:1.2rem;letter-spacing:.06em}
+.nav-links{display:flex;align-items:center;gap:2.2rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.88rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--white)}
+.nav-cta{background:var(--grad)!important;color:#fff!important;padding:.45rem 1.2rem;border-radius:7px;font-weight:600!important}
+
+/* ─── LAYOUT ─── */
+.wrap{max-width:1160px;margin:0 auto;padding:0 2rem;position:relative;z-index:1}
+section{padding:6rem 0;position:relative}
+
+/* ─── GLOW HELPERS ─── */
+.glow{position:absolute;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0}
+
+/* ─── BUTTONS ─── */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.78rem 1.8rem;border-radius:9px;font-family:'Barlow Semi Condensed',sans-serif;font-weight:600;font-size:1rem;cursor:pointer;border:none;transition:all .2s;text-decoration:none}
+.btn-p{background:var(--grad);color:#fff}.btn-p:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 10px 32px rgba(26,101,240,.35)}
+.btn-o{background:transparent;color:var(--white);border:1px solid var(--border2)}.btn-o:hover{border-color:var(--blue);color:var(--blue-l)}
+
+/* ─── BADGE ─── */
+.badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(26,101,240,.08);border:1px solid var(--border2);color:var(--blue-l);padding:.28rem .8rem;border-radius:20px;font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase}
+.pill{border:1px solid var(--border);color:var(--muted);padding:.28rem .9rem;border-radius:20px;font-size:.82rem;font-weight:500}
+
+/* ─── HERO ─── */
+.hero{padding-top:9rem;padding-bottom:5rem;overflow:hidden;text-align:center}
+.hero h1{margin-bottom:1.3rem}
+.grad-text{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.white-text{background:linear-gradient(135deg,#e8edf5,#9eb8d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1.15rem;color:var(--muted);max-width:580px;margin:.2rem auto 2.2rem;line-height:1.75}
+.pills-row{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem;margin-bottom:2.2rem}
+.cta-row{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-bottom:3.5rem}
+
+/* ─── ARCH PREVIEW ─── */
+.arch-preview{max-width:760px;margin:0 auto;background:var(--bg2);border:1px solid var(--border2);border-radius:18px;padding:2rem 2.5rem;text-align:center}
+.arch-flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.8rem;font-size:.88rem;color:var(--muted);margin-bottom:.8rem}
+.arch-rail{font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:1.1rem;color:var(--white);background:var(--grad-sub);border:1px solid var(--border2);border-radius:10px;padding:.3rem 1rem}
+.arch-arrow{color:var(--dim);font-size:1rem}
+.arch-disc{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--dim);line-height:1.6}
+
+/* ─── TRUST STRIP ─── */
+.trust-strip{padding:1.8rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.trust-items{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2.5rem}
+.trust-item{display:flex;align-items:center;gap:.6rem;font-size:.83rem;color:var(--muted)}
+.trust-dot{width:5px;height:5px;border-radius:50%;background:var(--blue);flex-shrink:0}
+
+/* ─── SECTION HEADER ─── */
+.sec-head{text-align:center;margin-bottom:3.5rem}
+.sec-head .badge{margin-bottom:1rem}
+.sec-head h2{margin-bottom:.8rem}
+.sec-head p{color:var(--muted);max-width:560px;margin:0 auto;font-size:1.05rem}
+
+/* ─── CARDS ─── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:1.8rem;transition:border-color .25s,transform .25s}
+.card:hover{border-color:rgba(26,101,240,.3);transform:translateY(-2px)}
+.card-icon{width:42px;height:42px;background:var(--grad-sub);border:1px solid var(--border2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:1.1rem}
+.card h3{margin-bottom:.45rem}
+.card p{color:var(--muted);font-size:.88rem;line-height:1.65}
+
+/* ─── GRIDS ─── */
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+
+/* ─── STEPS ─── */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:18px;overflow:hidden}
+.step{background:var(--bg2);padding:1.8rem}
+.step-num{font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--blue-l);letter-spacing:.1em;margin-bottom:.9rem}
+.step h3{font-size:1rem;margin-bottom:.4rem}
+.step p{color:var(--muted);font-size:.83rem;line-height:1.6}
+
+/* ─── CAPS ─── */
+.cap-item{display:flex;align-items:flex-start;gap:.9rem;padding:1.2rem;background:var(--bg2);border:1px solid var(--border);border-radius:12px;transition:border-color .2s}
+.cap-item:hover{border-color:rgba(26,101,240,.25)}
+.cap-dot{width:7px;height:7px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:.4rem}
+.cap-item h4{font-family:'Barlow Semi Condensed',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.2rem}
+.cap-item p{color:var(--muted);font-size:.83rem}
+
+/* ─── COVERAGE ─── */
+.cov-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.5rem;text-align:center;transition:border-color .2s,transform .2s}
+.cov-card:hover{border-color:rgba(26,101,240,.3);transform:translateY(-2px)}
+.cov-flag{font-size:2.4rem;margin-bottom:.7rem}
+.cov-country{font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:.5rem}
+.cov-rail{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.08em;border:1px solid var(--border2);color:var(--blue-l);padding:.22rem .7rem;border-radius:6px;margin-bottom:.5rem}
+.cov-speed{color:var(--muted);font-size:.8rem}
+
+/* ─── USE CASES ─── */
+.uc-item{display:flex;align-items:center;gap:.9rem;padding:1.3rem 1.5rem;background:var(--bg2);border:1px solid var(--border);border-radius:12px}
+.uc-icon{width:38px;height:38px;background:var(--grad-sub);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.uc-item h4{font-family:'Barlow Semi Condensed',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.15rem}
+.uc-item p{color:var(--muted);font-size:.82rem}
+
+/* ─── DEV PREVIEW ─── */
+.dev-box{background:#020810;border:1px solid rgba(26,101,240,.2);border-radius:18px;overflow:hidden}
+.dev-header{background:#0a1628;border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;align-items:center;gap:.6rem}
+.dev-dot{width:10px;height:10px;border-radius:50%}
+.dev-body{padding:1.8rem 2rem;font-family:'IBM Plex Mono',monospace;font-size:.82rem;line-height:1.9;overflow-x:auto}
+.t-blue{color:#60a5fa}.t-green{color:#4ade80}.t-amber{color:#fbbf24}.t-muted{color:#4a5f78}.t-white{color:#e8edf5}.t-violet{color:#a78bfa}
+
+/* ─── STATS ─── */
+.stat-row{display:flex;justify-content:center;gap:4rem;flex-wrap:wrap;padding:3.5rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.stat-val{font-family:'Barlow Semi Condensed',sans-serif;font-size:2.5rem;font-weight:700;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:.8rem;color:var(--dim);margin-top:.2rem}
+
+/* ─── CTA BOX ─── */
+.cta-box{background:linear-gradient(135deg,rgba(26,101,240,.07),rgba(124,58,237,.07));border:1px solid rgba(26,101,240,.18);border-radius:24px;padding:5rem 3rem;text-align:center;position:relative;overflow:hidden}
+.cta-box::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(26,101,240,.07),transparent 70%)}
+.cta-box h2{margin-bottom:.8rem}
+.cta-box p{color:var(--muted);margin-bottom:2rem;font-size:1.05rem}
+
+/* ─── FOOTER ─── */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:4rem 0 2rem}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.foot-brand p{color:var(--muted);font-size:.85rem;margin-top:.9rem;max-width:260px;line-height:1.7}
+.foot-col h5{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:1.1rem}
+.foot-col ul{list-style:none}
+.foot-col ul li{margin-bottom:.5rem}
+.foot-col ul li a{color:var(--muted);text-decoration:none;font-size:.87rem;transition:color .2s}
+.foot-col ul li a:hover{color:var(--white)}
+.foot-bottom{border-top:1px solid var(--border);padding-top:1.8rem;display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+.foot-disc{font-size:.76rem;color:var(--dim);max-width:640px;line-height:1.7}
+.foot-links{display:flex;gap:1.5rem;flex-shrink:0}
+.foot-links a{color:var(--dim);text-decoration:none;font-size:.76rem;transition:color .2s}
+.foot-links a:hover{color:var(--muted)}
+
+/* ─── GRADIENT LINE ─── */
+.grad-line{height:1px;background:linear-gradient(90deg,transparent,var(--blue),var(--violet),transparent);opacity:.2;margin:0}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .g4,.steps,.foot-grid{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+}
+@media(max-width:560px){
+  .g2,.g3,.g4,.steps{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .stat-row{gap:2.5rem}
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hero>*{animation:fadeUp .55s ease both}
+.hero .badge{animation-delay:.05s}
+.hero h1{animation-delay:.12s}
+.hero-sub{animation-delay:.2s}
+.pills-row{animation-delay:.28s}
+.cta-row{animation-delay:.35s}
+.arch-preview{animation-delay:.44s}
+
+/* ─── MOVING DOTS (arch flow) ─── */
+@keyframes pulse-dot{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+.arch-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);animation:pulse-dot 1.6s ease-in-out infinite}
+.arch-dot:nth-child(2){animation-delay:.3s}
+.arch-dot:nth-child(3){animation-delay:.6s}
+
+@media(max-width:900px){
+  .g4,.steps{grid-template-columns:repeat(2,1fr)}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .contact-layout{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .nav-links{display:none}
+  .hero{padding-top:7rem;padding-bottom:3rem}
+  .arch-preview{padding:1.5rem}
+  .arch-flow{font-size:.8rem}
+  .cta-box{padding:3rem 1.5rem}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .stat-row{gap:2rem}
+  h1{font-size:2.4rem!important}
+}
+@media(max-width:560px){
+  .g2,.g3,.g4,.steps{grid-template-columns:1fr}
+  .foot-grid,.foot-bottom{grid-template-columns:1fr;flex-direction:column}
+  .cta-row{flex-direction:column;align-items:center}
+  .wrap{padding:0 1.2rem}
+  .dev-body{font-size:.72rem;padding:1.2rem}
+  .stat-row{gap:1.5rem;padding:2rem 0}
+  .cta-box{padding:2.5rem 1.2rem}
+  nav{padding:0 1.2rem}
+}
+
+.nav-hamburger{display:none;flex-direction:column;justify-content:space-between;width:24px;height:18px;background:none;border:none;cursor:pointer;padding:0}
+.nav-hamburger span{display:block;width:100%;height:2px;background:var(--muted);border-radius:2px;transition:all .25s ease}
+.nav-hamburger.is-open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.nav-hamburger.is-open span:nth-child(2){opacity:0}
+.nav-hamburger.is-open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+
+@media(max-width:768px){
+  .hero{padding-top:7rem;padding-bottom:3rem}
+  .arch-preview{padding:1.5rem 1.2rem}
+  .arch-flow{font-size:.8rem;gap:.5rem}
+  .arch-rail{font-size:.9rem;padding:.25rem .6rem}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .g2{grid-template-columns:1fr}
+  .stat-row{gap:2rem}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .dev-body{font-size:.72rem;padding:1.2rem}
+  .cta-box{padding:3rem 1.5rem}
+  .cta-row{flex-direction:column;align-items:center}
+  .btn{width:100%;justify-content:center}
+}
+@media(max-width:480px){
+  .g4,.steps{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .stat-row{gap:1.5rem}
+  .wrap{padding:0 1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+    <svg width="34" height="34" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="ribidxnav" x1="20%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0%"   stop-color="#38bdf8"/>
+    <stop offset="20%"  stop-color="#1a65f0"/>
+    <stop offset="50%"  stop-color="#7c3aed"/>
+    <stop offset="78%"  stop-color="#dc2626"/>
+    <stop offset="100%" stop-color="#f97316"/>
+  </linearGradient>
+  <linearGradient id="soidxnav" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%"  stop-color="#f97316"/>
+    <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="scidxnav" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%"  stop-color="#38bdf8" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<line x1="8" y1="60" x2="52" y2="60" stroke="url(#scidxnav)" stroke-width="3.5" stroke-linecap="round"/>
+<line x1="5" y1="70" x2="42" y2="70" stroke="url(#scidxnav)" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="6" y1="138" x2="54" y2="138" stroke="url(#soidxnav)" stroke-width="5" stroke-linecap="round"/>
+<line x1="4" y1="150" x2="45" y2="150" stroke="url(#soidxnav)" stroke-width="3.5" stroke-linecap="round"/>
+<line x1="6" y1="161" x2="34" y2="161" stroke="url(#soidxnav)" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M52 22 C115 18 148 38 148 68 C148 92 132 108 106 114 L148 170" fill="none" stroke="url(#ribidxnav)" stroke-width="11" stroke-linecap="round"/>
+<path d="M52 34 C108 30 134 48 134 70 C134 91 118 106 94 112 L134 162" fill="none" stroke="url(#ribidxnav)" stroke-width="9"  stroke-linecap="round"/>
+<path d="M52 44 C102 42 122 54 122 72 C122 90 106 104 84 110 L120 154" fill="none" stroke="url(#ribidxnav)" stroke-width="7"  stroke-linecap="round"/>
+<path d="M52 54 C96 52 110 60 110 74 C110 88 96 100 74 108 L104 148" fill="none" stroke="url(#ribidxnav)" stroke-width="5"  stroke-linecap="round"/>
+<line x1="52" y1="22" x2="52" y2="170" stroke="url(#ribidxnav)" stroke-width="14" stroke-linecap="round"/>
+</svg>
+    <span style="font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:1.2rem;letter-spacing:.06em;color:#e8edf5">RAILON</span>
+  </a>
+  <ul class="nav-links" id="nav-menu">
+    <li><a href="services.html">Services</a></li>
+    <li><a href="compliance.html">Compliance</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html" class="nav-cta">Contact</a></li>
+  </ul>
+  <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="glow" style="width:600px;height:600px;background:radial-gradient(circle,rgba(26,101,240,.11),transparent 70%);top:-120px;left:-180px"></div>
+  <div class="glow" style="width:500px;height:500px;background:radial-gradient(circle,rgba(124,58,237,.09),transparent 70%);top:0;right:-150px"></div>
+  <div class="wrap">
+    <span class="badge">⬡ Payment Infrastructure</span>
+    <h1 style="margin-top:1.2rem">
+      <span class="white-text">Payment infrastructure</span><br>
+      <span class="grad-text">for Latin America</span>
+    </h1>
+    <p class="hero-sub">Orchestrate payments across regulated financial partners without holding funds. SPEI, PIX, PSE — one API.</p>
+
+    <div class="pills-row">
+      <span class="pill">Non-custodial</span>
+      <span class="pill">Multi-provider</span>
+      <span class="pill">Compliance-first</span>
+      <span class="pill">API-first</span>
+    </div>
+
+    <div class="cta-row">
+      <a href="contact.html" class="btn btn-p">Request integration →</a>
+      <a href="contact.html" class="btn btn-o">Talk to sales</a>
+    </div>
+
+    <!-- ARCHITECTURE PREVIEW -->
+    <div class="arch-preview">
+      <div class="arch-flow">
+        <span style="color:var(--muted)">Platforms</span>
+        <span class="arch-arrow">→</span>
+        <span class="arch-rail">Railon (Orchestration)</span>
+        <span class="arch-arrow">→</span>
+        <span style="color:var(--muted)">Regulated Partners</span>
+        <span class="arch-arrow">→</span>
+        <span style="color:var(--muted)">Settlement</span>
+      </div>
+      <div style="display:flex;justify-content:center;gap:5px;margin:.6rem 0">
+        <span class="arch-dot"></span><span class="arch-dot"></span><span class="arch-dot"></span>
+      </div>
+      <p class="arch-disc">Non-custodial. All funds are processed and held exclusively by licensed financial partners.<br>Railon provides routing, risk controls, and reconciliation — without touching funds.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TRUST STRIP ══ -->
+<div class="trust-strip">
+  <div class="wrap">
+    <div class="trust-items">
+      <div class="trust-item"><span class="trust-dot"></span>Integrated with regulated financial partners</div>
+      <div class="trust-item"><span class="trust-dot"></span>KYC / AML via licensed providers</div>
+      <div class="trust-item"><span class="trust-dot"></span>Local settlement across LATAM</div>
+      <div class="trust-item"><span class="trust-dot"></span>Non-custodial by design</div>
+      <div class="trust-item"><span class="trust-dot"></span>Enterprise-ready infrastructure</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PRODUCTS ══ -->
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="badge">Products</span>
+      <h2>One API. Four capabilities.</h2>
+      <p>Everything your platform needs to move money across Latin America — compliantly and instantly.</p>
+    </div>
+    <div class="g4">
+      <div class="card">
+        <div class="card-icon">⬆</div>
+        <h3>Collections</h3>
+        <p>Accept fiat via SPEI, PIX, PSE, and local bank transfers. Users pay in local currency — settlement handled automatically.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⬇</div>
+        <h3>Payouts</h3>
+        <p>Instant disbursements to any bank account across Mexico, Brazil, Colombia, and Argentina via licensed rails.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏦</div>
+        <h3>Virtual Accounts</h3>
+        <p>Multi-currency accounts in USD, MXN, BRL. Dedicated IBANs. Real-time balance tracking via API.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <h3>FX & Settlement</h3>
+        <p>Live FX rates. T+0 / T+1 settlement. Automated conversion with full audit trail per transaction.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="grad-line"></div>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="badge">Process</span>
+      <h2>How it works</h2>
+      <p>A compliant, automated payment flow from initiation to settlement.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">STEP 01</div>
+        <h3>Initiation</h3>
+        <p>User or platform triggers a transaction via the Railon API with a single call.</p>
+      </div>
+      <div class="step" style="border-left:1px solid rgba(26,101,240,.3)">
+        <div class="step-num">STEP 02</div>
+        <h3>Routing</h3>
+        <p>Railon routes to the optimal provider based on risk, geography, and approval performance.</p>
+      </div>
+      <div class="step" style="border-left:1px solid rgba(26,101,240,.3)">
+        <div class="step-num">STEP 03</div>
+        <h3>Processing</h3>
+        <p>Provider processes the transaction, applies KYC/AML, and holds funds per regulation.</p>
+      </div>
+      <div class="step" style="border-left:1px solid rgba(26,101,240,.3)">
+        <div class="step-num">STEP 04</div>
+        <h3>Settlement</h3>
+        <p>Funds delivered via licensed local rails. T+0 or T+1 depending on corridor.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ KEY CAPABILITIES ══ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="badge">Capabilities</span>
+      <h2>Key capabilities</h2>
+    </div>
+    <div class="g2">
+      <div class="cap-item" style="border-left:3px solid var(--blue);border-radius:12px">
+        <div>
+          <h4>Multi-provider routing</h4>
+          <p>Intelligent routing across providers by risk, geography, and real-time approval rate. Maximize conversion automatically.</p>
+        </div>
+      </div>
+      <div class="cap-item" style="border-left:3px solid var(--blue);border-radius:12px">
+        <div>
+          <h4>Compliance-first architecture</h4>
+          <p>KYC/AML via licensed partners. Built into every transaction — not added on top.</p>
+        </div>
+      </div>
+      <div class="cap-item">
+        <div>
+          <h4>Real-time reconciliation</h4>
+          <p>Unified ledger across all rails and providers. Single source of truth for every payment.</p>
+        </div>
+      </div>
+      <div class="cap-item">
+        <div>
+          <h4>Double-entry ledger</h4>
+          <p>Audit-ready financial records for every transaction. Compliance reporting built in.</p>
+        </div>
+      </div>
+      <div class="cap-item">
+        <div>
+          <h4>Circuit breaker / failover</h4>
+          <p>Automatic fallback when a provider degrades. No single point of failure.</p>
+        </div>
+      </div>
+      <div class="cap-item">
+        <div>
+          <h4>API-first integration</h4>
+          <p>REST API + webhooks. Full OpenAPI documentation. Sandbox environment included. Go live in days.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ COVERAGE ══ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="badge">Coverage</span>
+      <h2>LATAM payment rails</h2>
+      <p>Direct integration with the region's leading instant payment systems.</p>
+    </div>
+    <div class="g4">
+      <div class="cov-card">
+        <div class="cov-flag">🇲🇽</div>
+        <div class="cov-country">Mexico</div>
+        <div class="cov-rail">SPEI</div>
+        <div class="cov-speed">T+0 — Instant</div>
+      </div>
+      <div class="cov-card">
+        <div class="cov-flag">🇧🇷</div>
+        <div class="cov-country">Brazil</div>
+        <div class="cov-rail" style="border-color:rgba(34,197,94,.3);color:#4ade80">PIX</div>
+        <div class="cov-speed">Instant 24/7</div>
+      </div>
+      <div class="cov-card">
+        <div class="cov-flag">🇨🇴</div>
+        <div class="cov-country">Colombia</div>
+        <div class="cov-rail" style="border-color:rgba(124,58,237,.3);color:#a78bfa">PSE</div>
+        <div class="cov-speed">Same day</div>
+      </div>
+      <div class="cov-card">
+        <div class="cov-flag">🇦🇷</div>
+        <div class="cov-country">Argentina</div>
+        <div class="cov-rail" style="border-color:rgba(59,130,246,.3);color:#60a5fa">Transfers 3.0</div>
+        <div class="cov-speed">Bank transfers</div>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:1.3rem;font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--dim);letter-spacing:.08em">
+      LOCAL SETTLEMENT VIA LICENSED RAILS  ·  SEPA · SWIFT · ACH AVAILABLE ON REQUEST
+    </p>
+  </div>
+</section>
+
+<!-- ══ USE CASES ══ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="badge">Clients</span>
+      <h2>Who it's for</h2>
+      <p>Built for digital businesses that need compliant, scalable payment infrastructure.</p>
+    </div>
+    <div class="g2">
+      <div class="uc-item">
+        <div class="uc-icon">🏦</div>
+        <div>
+          <h4>Fintech platforms</h4>
+          <p>Digital financial services companies requiring scalable payment rails across multiple LATAM markets.</p>
+        </div>
+      </div>
+      <div class="uc-item">
+        <div class="uc-icon">💼</div>
+        <div>
+          <h4>Payment companies</h4>
+          <p>PSPs and facilitators expanding into new corridors and local payment methods without building from scratch.</p>
+        </div>
+      </div>
+      <div class="uc-item">
+        <div class="uc-icon">📱</div>
+        <div>
+          <h4>Wallet providers</h4>
+          <p>Digital wallet operators needing compliant on/off-ramp access and instant local settlement for their users.</p>
+        </div>
+      </div>
+      <div class="uc-item">
+        <div class="uc-icon">🌐</div>
+        <div>
+          <h4>Digital businesses</h4>
+          <p>Online platforms requiring seamless, compliant cross-border payment infrastructure at scale.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DEVELOPER PREVIEW ══ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="badge">Developer-first</span>
+      <h2>Integrate in minutes</h2>
+      <p>REST API, SDKs in multiple languages, full OpenAPI docs, and a sandbox environment ready to test.</p>
+    </div>
+    <div style="max-width:680px;margin:0 auto">
+      <div class="dev-box">
+        <div class="dev-header">
+          <div class="dev-dot" style="background:#ff5f57"></div>
+          <div class="dev-dot" style="background:#febc2e"></div>
+          <div class="dev-dot" style="background:#28c840"></div>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--dim);margin-left:.5rem">POST /v1/transactions</span>
+        </div>
+        <div class="dev-body">
+          <span class="t-muted">// Initiate a SPEI payment</span><br>
+          <span class="t-blue">POST</span> <span class="t-white">/v1/transactions</span><br><br>
+          <span class="t-muted">{</span><br>
+          &nbsp;&nbsp;<span class="t-green">"amount"</span><span class="t-muted">:</span> <span class="t-amber">5000</span><span class="t-muted">,</span><br>
+          &nbsp;&nbsp;<span class="t-green">"currency"</span><span class="t-muted">:</span> <span class="t-green">"MXN"</span><span class="t-muted">,</span><br>
+          &nbsp;&nbsp;<span class="t-green">"method"</span><span class="t-muted">:</span> <span class="t-green">"SPEI"</span><span class="t-muted">,</span><br>
+          &nbsp;&nbsp;<span class="t-green">"webhook_url"</span><span class="t-muted">:</span> <span class="t-green">"https://your.app/webhooks"</span><br>
+          <span class="t-muted">}</span><br><br>
+          <span class="t-muted t-green">// Response: 200 OK</span><br>
+          <span class="t-muted">{</span><br>
+          &nbsp;&nbsp;<span class="t-green">"id"</span><span class="t-muted">:</span> <span class="t-violet">"txn_01HXYZ..."</span><span class="t-muted">,</span><br>
+          &nbsp;&nbsp;<span class="t-green">"status"</span><span class="t-muted">:</span> <span class="t-green">"processing"</span><span class="t-muted">,</span><br>
+          &nbsp;&nbsp;<span class="t-green">"settlement_eta"</span><span class="t-muted">:</span> <span class="t-green">"T+0"</span><br>
+          <span class="t-muted">}</span>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:1.2rem;font-size:.85rem;color:var(--muted)">Documentation available upon request — <a href="contact.html" style="color:var(--blue-l)">contact us</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STATS ══ -->
+<section style="padding:2rem 0">
+  <div class="wrap">
+    <div class="stat-row">
+      <div style="text-align:center"><div class="stat-val">99.7%</div><div class="stat-label">Platform uptime</div></div>
+      <div style="text-align:center"><div class="stat-val">&lt;2s</div><div class="stat-label">Routing latency</div></div>
+      <div style="text-align:center"><div class="stat-val">T+0</div><div class="stat-label">Settlement speed</div></div>
+      <div style="text-align:center"><div class="stat-val">4+</div><div class="stat-label">LATAM markets</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FINAL CTA ══ -->
+<section id="contact">
+  <div class="wrap">
+    <div class="cta-box">
+      <span class="badge" style="margin-bottom:1.5rem">Get started</span>
+      <h2>Ready to build on Railon?</h2>
+      <p>Talk to our team about your infrastructure needs.<br>We'll respond within 24 hours.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <a href="contact.html" class="btn btn-p">Request integration access →</a>
+        <a href="services.html" class="btn btn-o">Explore platform →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+          <svg width="30" height="30" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="ribidxfoot" x1="20%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0%"   stop-color="#38bdf8"/>
+    <stop offset="20%"  stop-color="#1a65f0"/>
+    <stop offset="50%"  stop-color="#7c3aed"/>
+    <stop offset="78%"  stop-color="#dc2626"/>
+    <stop offset="100%" stop-color="#f97316"/>
+  </linearGradient>
+  <linearGradient id="soidxfoot" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%"  stop-color="#f97316"/>
+    <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="scidxfoot" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%"  stop-color="#38bdf8" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<line x1="8" y1="60" x2="52" y2="60" stroke="url(#scidxfoot)" stroke-width="3.5" stroke-linecap="round"/>
+<line x1="5" y1="70" x2="42" y2="70" stroke="url(#scidxfoot)" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="6" y1="138" x2="54" y2="138" stroke="url(#soidxfoot)" stroke-width="5" stroke-linecap="round"/>
+<line x1="4" y1="150" x2="45" y2="150" stroke="url(#soidxfoot)" stroke-width="3.5" stroke-linecap="round"/>
+<line x1="6" y1="161" x2="34" y2="161" stroke="url(#soidxfoot)" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M52 22 C115 18 148 38 148 68 C148 92 132 108 106 114 L148 170" fill="none" stroke="url(#ribidxfoot)" stroke-width="11" stroke-linecap="round"/>
+<path d="M52 34 C108 30 134 48 134 70 C134 91 118 106 94 112 L134 162" fill="none" stroke="url(#ribidxfoot)" stroke-width="9"  stroke-linecap="round"/>
+<path d="M52 44 C102 42 122 54 122 72 C122 90 106 104 84 110 L120 154" fill="none" stroke="url(#ribidxfoot)" stroke-width="7"  stroke-linecap="round"/>
+<path d="M52 54 C96 52 110 60 110 74 C110 88 96 100 74 108 L104 148" fill="none" stroke="url(#ribidxfoot)" stroke-width="5"  stroke-linecap="round"/>
+<line x1="52" y1="22" x2="52" y2="170" stroke="url(#ribidxfoot)" stroke-width="14" stroke-linecap="round"/>
+</svg>
+          <span style="font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:1.1rem;letter-spacing:.06em;color:#e8edf5">RAILON</span>
+        </a>
+        <p>Digital payment infrastructure connecting regulated payment providers, compliance tools, and global banking networks into one scalable solution.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Platform</h5>
+        <ul>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="pricing.html">Pricing</a></li>
+          <li><a href="compliance.html">Compliance</a></li>
+          <li><a href="contact.html">API Access</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <ul>
+          <li><a href="legal/terms.html">Terms &amp; Conditions</a></li>
+          <li><a href="legal/privacy.html">Privacy Policy</a></li>
+          <li><a href="legal/aml.html">AML Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p class="foot-disc">
+        Railon operates as a non-custodial technology infrastructure provider. Railon does not hold, process, or transmit customer funds. All regulated financial activities — including payment processing, fund custody, and settlement — are conducted exclusively through licensed financial institution partners. Registered in Mexico. &copy; 2026 Railon.
+      </p>
+      <div class="foot-links">
+        <a href="legal/terms.html">Terms</a>
+        <a href="legal/privacy.html">Privacy</a>
+        <a href="legal/aml.html">AML</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const h=document.getElementById('nav-hamburger');
+  const m=document.getElementById('nav-menu');
+  if(h&&m){
+    h.addEventListener('click',()=>{
+      const o=m.classList.toggle('nav-open');
+      h.classList.toggle('is-open',o);
+    });
+    m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+      m.classList.remove('nav-open');
+      h.classList.remove('is-open');
+    }));
+  }
+});
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').style.background=
+    window.scrollY>60?'rgba(6,13,26,.98)':'rgba(6,13,26,.88)';
+});
+</script>
+</body>
+</html>
