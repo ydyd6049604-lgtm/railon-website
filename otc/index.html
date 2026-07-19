@@ -47,6 +47,7 @@ nav{position:fixed;inset:0 0 auto;z-index:200;height:58px;padding:0 1.2rem;displ
 .btn:hover{background:rgba(26,101,240,.2);border-color:var(--border2)}
 .btn.primary{background:var(--grad);border-color:transparent}
 .btn.danger:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.3);color:var(--err)}
+.btn.bar-per.on{background:rgba(26,101,240,.18);border-color:var(--border2)}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--bg2)}
 table.otc{width:100%;border-collapse:collapse;font-size:.78rem}
 table.otc th{font-family:'IBM Plex Mono',monospace;font-size:.58rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:.55rem .45rem;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--bg3)}
@@ -172,8 +173,14 @@ footer a:hover{color:var(--blue-l)}
 <div class="page" id="page-summary">
   <div class="summary-grid" id="bank-cards"></div>
   <div class="charts">
-    <div class="chart-box"><h3>נפח לפי בנק</h3><canvas id="bar-chart"></canvas></div>
-    <div class="chart-box"><h3>חלוקת עמלות</h3><canvas id="pie-chart"></canvas></div>
+    <div class="chart-box"><h3>נפח לפי בנק</h3>
+      <div style="display:flex;gap:.35rem;margin-bottom:.5rem">
+        <button class="btn bar-per on" data-p="day" onclick="setBarPeriod('day')">יום</button>
+        <button class="btn bar-per" data-p="week" onclick="setBarPeriod('week')">שבוע</button>
+        <button class="btn bar-per" data-p="month" onclick="setBarPeriod('month')">חודש</button>
+      </div>
+      <canvas id="bar-chart"></canvas></div>
+    <div class="chart-box"><h3>חלוקת נפח לפי בנק</h3><canvas id="pie-chart"></canvas></div>
   </div>
 </div>
 
@@ -199,34 +206,29 @@ footer a:hover{color:var(--blue-l)}
 <footer>RAILON · <a href="https://railon.com.mx" target="_blank">railon.com.mx</a></footer>
 
 <script>
-const BROKER=0.095;
-const SK='railon_otc_rows';
-const RK='railon_otc_daily_rates';
-const PAY_CYCLE=['no','yes','partial'];
-
-function mkT(a,b,c,d,e,f){return[{max:50000,hf:a,af:b,br:BROKER},{max:200000,hf:c,af:d,br:BROKER},{max:Infinity,hf:e,af:f,br:BROKER}];}
-
+const BROKER=0.095,SK='railon_otc_rows',RK='railon_otc_daily_rates';
 const B={
-  'BBVA':{c:'#004481',tiers:mkT(.013,.009,.011,.0075,.009,.006)},
-  'Santander':{c:'#EC0000',tiers:mkT(.014,.0095,.012,.008,.010,.0065)},
-  'Banamex':{c:'#003746',tiers:mkT(.0135,.009,.0115,.0075,.0095,.006)},
-  'Banorte':{c:'#C8102E',tiers:mkT(.0125,.0085,.0105,.007,.009,.0055)},
-  'Afirme':{c:'#00A651',tiers:mkT(.012,.008,.010,.0065,.0085,.0055)},
-  'HSBC':{c:'#DB0011',tiers:mkT(.0145,.01,.0125,.0085,.0105,.007)},
-  'Scotiabank':{c:'#EC111A',tiers:mkT(.013,.009,.011,.0075,.009,.006)},
-  'Inbursa':{c:'#1B365D',tiers:mkT(.012,.008,.010,.0065,.008,.005)},
-  'BanBajío':{c:'#00529B',tiers:mkT(.0125,.0085,.0105,.007,.009,.0055)},
-  'Banregio':{c:'#E4002B',tiers:mkT(.013,.009,.011,.0075,.009,.006)},
-  'Monex':{c:'#003B5C',tiers:mkT(.011,.0075,.0095,.006,.0075,.005)},
-  'Multiva':{c:'#002855',tiers:mkT(.012,.008,.010,.0065,.008,.005)},
-  'Banca Mifel':{c:'#1A3A6B',tiers:mkT(.0125,.0085,.0105,.007,.009,.0055)},
-  'Intercam':{c:'#003366',tiers:mkT(.0115,.0075,.0095,.0065,.0075,.005)},
-  'Banco Azteca':{c:'#00A550',tiers:mkT(.014,.01,.012,.008,.010,.0065)},
-  'USDT → MXN':{c:'#26A17B',tiers:mkT(.008,.005,.0065,.004,.005,.003)}
+BBVA:{c:"#009bde",br:0.095,t:[{min:0,hf:0.02,af:0.01}]},
+Santander:{c:"#ec0000",br:0.095,t:[{min:100000,hf:0.03,af:0.005},{min:0,hf:0.03,af:0.02}]},
+Banamex:{c:"#006b3f",br:0.095,t:[{min:50000,hf:0.03,af:0.015},{min:0,hf:0.03,af:0.02}]},
+Banorte:{c:"#e8281e",br:0.095,t:[{min:50000,hf:0.03,af:0.015},{min:0,hf:0.03,af:0.02}]},
+Afirme:{c:"#ff6b00",br:0.095,t:[{min:50000,hf:0.03,af:0.015},{min:0,hf:0.03,af:0.02}]},
+HSBC:{c:"#db0011",br:0.095,t:[{min:100000,hf:0.02,af:0.01},{min:0,hf:0.03,af:0.015}]},
+Scotiabank:{c:"#ee2722",br:0.095,t:[{min:100000,hf:0.03,af:0.005},{min:0,hf:0.03,af:0.02}]},
+Inbursa:{c:"#003d79",br:0.095,t:[{min:50000,hf:0.025,af:0.015},{min:0,hf:0.03,af:0.02}]},
+'BanBajío':{c:"#00a94f",br:0.095,t:[{min:50000,hf:0.03,af:0.015},{min:0,hf:0.03,af:0.02}]},
+Banregio:{c:"#f58220",br:0.095,t:[{min:50000,hf:0.025,af:0.015},{min:0,hf:0.03,af:0.02}]},
+Monex:{c:"#1b3a5c",br:0.095,t:[{min:0,hf:0.02,af:0.01}]},
+Multiva:{c:"#8b5cf6",br:0.095,t:[{min:50000,hf:0.03,af:0.015},{min:0,hf:0.03,af:0.02}]},
+'Banca Mifel':{c:"#0ea5e9",br:0.095,t:[{min:50000,hf:0.03,af:0.015},{min:0,hf:0.03,af:0.02}]},
+Intercam:{c:"#14b8a6",br:0.095,t:[{min:0,hf:0.025,af:0.01}]},
+'Banco Azteca':{c:"#16a34a",br:0.095,t:[{min:0,hf:0.03,af:0.025}]},
+'USDT → MXN':{c:"#26a17b",br:0.03,t:[{min:0,hf:0.0075,af:0}]}
 };
 const BANKS=Object.keys(B);
+const PAY_CYCLE=['no','yes','partial'];
 
-let rows=[],dR={},uid=1,svT=null;
+let rows=[],dR={},uid=1,svT=null,barPeriod='day';
 let cloudReady=false,applyingRemote=false,pushT=null,knownIds=new Set(),cloudLocked={};
 let rowsRef=null,ratesRef=null;
 
@@ -236,11 +238,13 @@ function fmtN(n,d){return n?n.toLocaleString('en-US',{minimumFractionDigits:d||2
 function today(){return new Date().toISOString().slice(0,10);}
 function payIcon(s){return s==='yes'?'✓':s==='partial'?'/':'✗';}
 
-function getTier(bank,amt){
-  const b=B[bank];
-  if(!b)return{hf:0,af:0,br:BROKER};
-  for(const t of b.tiers)if(amt<=t.max)return t;
-  return b.tiers[b.tiers.length-1];
+function gT(b,a){const t=B[b]?.t||[];for(const x of t)if(a>=x.min)return x;return t.length?t[t.length-1]:null;}
+function calc(bank,amount){
+  const a=parseFloat(amount);
+  if(!bank||isNaN(a)||a<=0)return null;
+  const tier=gT(bank,a);if(!tier)return null;
+  const br=B[bank]?.br||BROKER,hf=tier.hf,af=tier.af,tf=hf+af;
+  return{bR:a*(1-br),br,hf,af,tf,hF:a*hf,aF:a*af,iz:(a*br-a*tf)/2,gy:(a*br-a*tf)/2,tg:a*br-a*tf};
 }
 
 function effRate(r){
@@ -250,19 +254,16 @@ function effRate(r){
   return 0;
 }
 
-function calc(r){
+function calcRow(r){
+  const c=calc(r.bank,r.amount);
   const amt=pn(r.amount);
   const rate=effRate(r);
-  const ils=amt*rate;
-  const{hf,af,br}=getTier(r.bank,amt);
-  const broker=amt*br;
-  const house=amt*hf;
-  const agent=amt*af;
-  const otc=broker+house+agent;
-  const guy=house;
-  const itzik=agent;
-  return{amt,rate,ils,broker,house,agent,otc,guy,itzik,br,hf,af};
+  if(!c)return{rate,ils:amt*rate,broker:0,hF:0,aF:0,tg:0,gy:0,iz:0,ok:false};
+  // broker column = amount returned to broker (a*(1-br)), matching original calculator
+  return{...c,rate,ils:amt*rate,broker:c.bR,ok:true};
 }
+
+function validRows(){return filtRows().filter(r=>calc(r.bank,r.amount));}
 
 function mkR(){
   return{id:uid++,date:today(),bank:'',amount:'',rate:'',pb:'no',pg:'no',pi:'no',status:'pending',note:'',lockedRate:'',createdAt:new Date().toISOString(),timeEvents:null};
@@ -386,7 +387,6 @@ function updR(id,field,val){
   }
   r[field]=val;
   if(field==='date'&&(!r.lockedRate||r.lockedRate==='')&&dR[val]!==undefined)r.rate=dR[val];
-  if(field==='rate'&&val&&!r.lockedRate)r.lockedRate=String(val);
   save();renderAll();
 }
 
@@ -394,7 +394,6 @@ function toggleStatus(id){
   const r=rows.find(x=>x.id===id);
   if(!r)return;
   r.status=r.status==='confirmed'?'pending':'confirmed';
-  if(r.status==='confirmed'&&!r.lockedRate&&r.rate)r.lockedRate=String(r.rate);
   save();renderAll();
 }
 
@@ -457,9 +456,11 @@ function setTab(t){
 }
 
 function renderKPIs(){
-  const fr=filtRows().filter(r=>r.status==='confirmed');
   let vol=0,otc=0,guy=0,itzik=0;
-  fr.forEach(r=>{const c=calc(r);vol+=c.amt;otc+=c.otc;guy+=c.guy;itzik+=c.itzik;});
+  validRows().forEach(r=>{
+    const c=calc(r.bank,r.amount);
+    vol+=pn(r.amount);otc+=c.tg;guy+=c.gy;itzik+=c.iz;
+  });
   document.getElementById('kpi-vol').textContent=fmt$(vol);
   document.getElementById('kpi-otc').textContent=fmt$(otc);
   document.getElementById('kpi-guy').textContent=fmt$(guy);
@@ -470,7 +471,7 @@ function renderTable(){
   const tb=document.getElementById('otc-body');
   const fr=filtRows();
   tb.innerHTML=fr.map(r=>{
-    const c=calc(r);
+    const c=calcRow(r);
     const locked=r.lockedRate||cloudLocked[String(r.id)]||'';
     const rateDisabled=locked?' disabled':'';
     return`<tr class="${r.status}">
@@ -482,14 +483,14 @@ function renderTable(){
       <td><select class="bank-sel" onchange="updR(${r.id},'bank',this.value)" style="border-color:${B[r.bank]?B[r.bank].c:'var(--border)'}">${bankOpts(r.bank)}</select></td>
       <td><input class="num" value="${r.amount}" onchange="updR(${r.id},'amount',this.value)"></td>
       <td class="num">${fmtN(c.ils)}</td>
-      <td class="num">${fmtN(c.broker)}</td>
+      <td class="num">${c.ok?fmtN(c.broker):'—'}</td>
       <td><button class="pay-btn ${r.pb}" onclick="setPay(${r.id},'pb')">${payIcon(r.pb)}</button></td>
-      <td class="num">${fmtN(c.house)}</td>
-      <td class="num">${fmtN(c.agent)}</td>
-      <td class="num">${fmtN(c.otc)}</td>
-      <td class="num">${fmtN(c.guy)}</td>
+      <td class="num">${c.ok?fmtN(c.hF):'—'}</td>
+      <td class="num">${c.ok?fmtN(c.aF):'—'}</td>
+      <td class="num">${c.ok?fmtN(c.tg):'—'}</td>
+      <td class="num">${c.ok?fmtN(c.gy):'—'}</td>
       <td><button class="pay-btn ${r.pg}" onclick="setPay(${r.id},'pg')">${payIcon(r.pg)}</button></td>
-      <td class="num">${fmtN(c.itzik)}</td>
+      <td class="num">${c.ok?fmtN(c.iz):'—'}</td>
       <td><button class="pay-btn ${r.pi}" onclick="setPay(${r.id},'pi')">${payIcon(r.pi)}</button></td>
       <td><button class="del-btn" onclick="delR(${r.id})" title="מחק">×</button></td>
     </tr>`;
@@ -500,7 +501,7 @@ function renderCards(){
   const el=document.getElementById('otc-cards');
   const fr=filtRows();
   el.innerHTML=fr.map(r=>{
-    const c=calc(r);
+    const c=calcRow(r);
     const locked=r.lockedRate||cloudLocked[String(r.id)]||'';
     return`<div class="card">
       <div class="card-head">
@@ -515,8 +516,8 @@ function renderCards(){
       </div>
       <div class="card-calc">
         <div><span>₪</span> ${fmtN(c.ils)}</div>
-        <div><span>OTC</span> ${fmtN(c.otc)}</div>
-        <div><span>ברוקר</span> ${fmtN(c.broker)}</div>
+        <div><span>OTC</span> ${c.ok?fmtN(c.tg):'—'}</div>
+        <div><span>ברוקר</span> ${c.ok?fmtN(c.broker):'—'}</div>
         <div><button class="pay-btn ${r.pb}" onclick="setPay(${r.id},'pb')">${payIcon(r.pb)} ברוקר</button></div>
         <div><button class="pay-btn ${r.pg}" onclick="setPay(${r.id},'pg')">${payIcon(r.pg)} גיא</button></div>
         <div><button class="pay-btn ${r.pi}" onclick="setPay(${r.id},'pi')">${payIcon(r.pi)} איציק</button></div>
@@ -528,10 +529,11 @@ function renderCards(){
 
 function renderSummary(){
   const data={};
-  filtRows().filter(r=>r.status==='confirmed'&&r.bank).forEach(r=>{
-    const c=calc(r);
-    if(!data[r.bank])data[r.bank]={vol:0,otc:0,count:0};
-    data[r.bank].vol+=c.amt;data[r.bank].otc+=c.otc;data[r.bank].count++;
+  validRows().forEach(r=>{
+    const c=calc(r.bank,r.amount);
+    if(!data[r.bank])data[r.bank]={vol:0,hf:0,af:0,tg:0,gy:0,iz:0,count:0};
+    data[r.bank].vol+=pn(r.amount);data[r.bank].hf+=c.hF;data[r.bank].af+=c.aF;
+    data[r.bank].tg+=c.tg;data[r.bank].gy+=c.gy;data[r.bank].iz+=c.iz;data[r.bank].count++;
   });
   document.getElementById('bank-cards').innerHTML=Object.keys(data).sort((a,b)=>data[b].vol-data[a].vol).map(bank=>{
     const d=data[bank];
@@ -539,9 +541,28 @@ function renderSummary(){
       <h4>${bank}</h4>
       <div class="stat"><span>עסקאות</span><span>${d.count}</span></div>
       <div class="stat"><span>נפח</span><span>${fmt$(d.vol)}</span></div>
-      <div class="stat"><span>עמלות</span><span>${fmt$(d.otc)}</span></div>
+      <div class="stat"><span>בית</span><span>${fmt$(d.hf)}</span></div>
+      <div class="stat"><span>סוכן</span><span>${fmt$(d.af)}</span></div>
+      <div class="stat"><span>OTC</span><span>${fmt$(d.tg)}</span></div>
+      <div class="stat"><span>גיא</span><span>${fmt$(d.gy)}</span></div>
+      <div class="stat"><span>איציק</span><span>${fmt$(d.iz)}</span></div>
     </div>`;
   }).join('')||'<p style="color:var(--muted)">אין נתונים</p>';
+}
+
+function periodKey(date,p){
+  if(!date)return'';
+  if(p==='day')return date;
+  if(p==='month')return date.slice(0,7);
+  const d=new Date(date+'T12:00:00');
+  const sun=new Date(d);sun.setDate(d.getDate()-d.getDay());
+  return sun.toISOString().slice(0,10);
+}
+
+function setBarPeriod(p){
+  barPeriod=p;
+  document.querySelectorAll('.bar-per').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  drawBar();
 }
 
 function drawBar(){
@@ -554,20 +575,35 @@ function drawBar(){
   canvas.style.width=w+'px';canvas.style.height='220px';
   ctx.scale(dpr,dpr);
   ctx.clearRect(0,0,w,220);
-  const data={};
-  filtRows().filter(r=>r.status==='confirmed'&&r.bank).forEach(r=>{data[r.bank]=(data[r.bank]||0)+calc(r).amt;});
-  const keys=Object.keys(data).sort((a,b)=>data[b]-data[a]);
+  const buckets={},banks=new Set();
+  validRows().forEach(r=>{
+    const pk=periodKey(r.date,barPeriod);
+    if(!pk)return;
+    if(!buckets[pk])buckets[pk]={};
+    buckets[pk][r.bank]=(buckets[pk][r.bank]||0)+pn(r.amount);
+    banks.add(r.bank);
+  });
+  const keys=Object.keys(buckets).sort();
   if(!keys.length){ctx.fillStyle='#7a8fa8';ctx.font='13px Barlow';ctx.textAlign='center';ctx.fillText('אין נתונים',w/2,110);return;}
-  const max=Math.max(...keys.map(k=>data[k]));
-  const bw=Math.min(48,(w-40)/keys.length-8);
+  const bankList=[...banks];
+  const max=Math.max(...keys.map(k=>bankList.reduce((s,b)=>s+(buckets[k][b]||0),0)));
+  const gap=6;
+  const bw=Math.max(12,Math.min(40,(w-40)/keys.length-gap));
   const base=190;
   keys.forEach((k,i)=>{
-    const h=(data[k]/max)*150;
-    const x=20+i*(bw+8);
-    ctx.fillStyle=B[k]?B[k].c:'#1a65f0';
-    ctx.fillRect(x,base-h,bw,h);
-    ctx.fillStyle='#7a8fa8';ctx.font='9px IBM Plex Mono';ctx.textAlign='center';
-    ctx.save();ctx.translate(x+bw/2,base+12);ctx.rotate(-.4);ctx.fillText(k.slice(0,8),0,0);ctx.restore();
+    let y=base;
+    const x=20+i*(bw+gap);
+    bankList.forEach(b=>{
+      const v=buckets[k][b]||0;
+      if(!v)return;
+      const h=(v/max)*150;
+      y-=h;
+      ctx.fillStyle=B[b]?B[b].c:'#1a65f0';
+      ctx.fillRect(x,y,bw,h);
+    });
+    ctx.fillStyle='#7a8fa8';ctx.font='8px IBM Plex Mono';ctx.textAlign='center';
+    const lbl=barPeriod==='month'?k:k.slice(5);
+    ctx.save();ctx.translate(x+bw/2,base+10);ctx.rotate(-.5);ctx.fillText(lbl,0,0);ctx.restore();
   });
 }
 
@@ -581,11 +617,11 @@ function drawPie(){
   canvas.style.width=w+'px';canvas.style.height='220px';
   ctx.scale(dpr,dpr);
   ctx.clearRect(0,0,w,220);
-  let broker=0,house=0,agent=0;
-  filtRows().filter(r=>r.status==='confirmed').forEach(r=>{const c=calc(r);broker+=c.broker;house+=c.house;agent+=c.agent;});
-  const total=broker+house+agent;
+  const data={};
+  validRows().forEach(r=>{data[r.bank]=(data[r.bank]||0)+pn(r.amount);});
+  const slices=Object.keys(data).sort((a,b)=>data[b]-data[a]).map(b=>({v:data[b],c:B[b]?B[b].c:'#1a65f0',l:b}));
+  const total=slices.reduce((s,x)=>s+x.v,0);
   if(!total){ctx.fillStyle='#7a8fa8';ctx.font='13px Barlow';ctx.textAlign='center';ctx.fillText('אין נתונים',w/2,110);return;}
-  const slices=[{v:broker,c:'#1a65f0',l:'ברוקר'},{v:house,c:'#7c3aed',l:'בית'},{v:agent,c:'#22c55e',l:'סוכן'}];
   const cx=w/2,cy=110,r=75;
   let ang=-Math.PI/2;
   slices.forEach(s=>{
@@ -593,24 +629,35 @@ function drawPie(){
     ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,ang,ang+a);ctx.closePath();
     ctx.fillStyle=s.c;ctx.fill();ang+=a;
   });
-  let ly=30;
+  let ly=20;
   slices.forEach(s=>{
     ctx.fillStyle=s.c;ctx.fillRect(12,ly,10,10);
-    ctx.fillStyle='#e8edf5';ctx.font='11px Barlow';ctx.textAlign='right';
-    ctx.fillText(s.l+' '+fmt$(s.v),w-12,ly+9);ly+=18;
+    ctx.fillStyle='#e8edf5';ctx.font='10px Barlow';ctx.textAlign='right';
+    ctx.fillText(s.l+' '+fmt$(s.v),w-12,ly+9);ly+=16;
   });
 }
 
 function rRT(){
   const ft=document.getElementById('fee-tbl');
   if(ft){
-    let h='<thead><tr><th>בנק</th><th>עד 50K</th><th>50K–200K</th><th>200K+</th></tr></thead><tbody>';
+    let h='<thead><tr><th>בנק</th><th>סף</th><th>בית</th><th>סוכן AG</th><th>סה״כ</th><th>ברוקר</th><th>OTC</th><th>לכ״א</th></tr></thead><tbody>';
     BANKS.forEach(b=>{
-      const t=B[b].tiers;
-      h+=`<tr><td><span class="bank-dot" style="background:${B[b].c}"></span>${b}</td>
-        <td>hf ${(t[0].hf*100).toFixed(2)}% / af ${(t[0].af*100).toFixed(2)}%</td>
-        <td>hf ${(t[1].hf*100).toFixed(2)}% / af ${(t[1].af*100).toFixed(2)}%</td>
-        <td>hf ${(t[2].hf*100).toFixed(2)}% / af ${(t[2].af*100).toFixed(2)}%</td></tr>`;
+      const br=B[b].br;
+      const tiers=[...B[b].t].sort((x,y)=>y.min-x.min);
+      tiers.forEach((tier,i)=>{
+        const tf=tier.hf+tier.af;
+        const thresh=tier.min>0?'≥ $'+tier.min.toLocaleString('en-US'):'הכל';
+        h+=`<tr>
+          <td>${i===0?`<span class="bank-dot" style="background:${B[b].c}"></span>${b}`:''}</td>
+          <td>${thresh}</td>
+          <td>${(tier.hf*100).toFixed(2)}%</td>
+          <td>${(tier.af*100).toFixed(2)}%</td>
+          <td>${(tf*100).toFixed(2)}%</td>
+          <td>${((1-br)*100).toFixed(2)}%</td>
+          <td>${((br-tf)*100).toFixed(2)}%</td>
+          <td>${((br-tf)/2*100).toFixed(2)}%</td>
+        </tr>`;
+      });
     });
     ft.innerHTML=h+'</tbody>';
   }
@@ -635,8 +682,8 @@ function exportHTML(){
   const fr=filtRows();
   let tbl='<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-family:monospace;font-size:12px;direction:rtl">';
   tbl+='<tr><th>תאריך</th><th>בנק</th><th>$</th><th>שער</th><th>₪</th><th>ברוקר</th><th>בית</th><th>סוכן</th><th>OTC</th><th>גיא</th><th>איציק</th><th>סטטוס</th></tr>';
-  fr.forEach(r=>{const c=calc(r);
-    tbl+=`<tr><td>${r.date}</td><td>${r.bank}</td><td>${r.amount}</td><td>${c.rate}</td><td>${fmtN(c.ils)}</td><td>${fmtN(c.broker)}</td><td>${fmtN(c.house)}</td><td>${fmtN(c.agent)}</td><td>${fmtN(c.otc)}</td><td>${fmtN(c.guy)}</td><td>${fmtN(c.itzik)}</td><td>${r.status}</td></tr>`;
+  fr.forEach(r=>{const c=calcRow(r);
+    tbl+=`<tr><td>${r.date}</td><td>${r.bank}</td><td>${r.amount}</td><td>${c.rate}</td><td>${fmtN(c.ils)}</td><td>${c.ok?fmtN(c.broker):'—'}</td><td>${c.ok?fmtN(c.hF):'—'}</td><td>${c.ok?fmtN(c.aF):'—'}</td><td>${c.ok?fmtN(c.tg):'—'}</td><td>${c.ok?fmtN(c.gy):'—'}</td><td>${c.ok?fmtN(c.iz):'—'}</td><td>${r.status}</td></tr>`;
   });
   tbl+='</table>';
   const html=`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>RAILON OTC Export</title>
